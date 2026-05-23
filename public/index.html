@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#f0eef8;color:#1a1a2e;min-height:100vh;}
+#app{max-width:700px;margin:0 auto;padding:1rem;}
+.header{text-align:center;margin-bottom:1rem;padding:1rem 1.2rem;background:#fff;border-radius:16px;border:1px solid #ddd;}
+.header h1{font-family:'Fredoka One',cursive;font-size:30px;color:#534AB7;letter-spacing:1px;margin-bottom:2px;}
+.header p{font-size:13px;color:#666;}
+.grade-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;}
+.grade-pill{padding:6px 16px;border-radius:20px;font-size:13px;font-weight:800;border:2px solid transparent;transition:all 0.2s;}
+.grade-pill.g3{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;}
+.grade-pill.g4{background:#E1F5EE;color:#085041;border-color:#5DCAA5;}
+.grade-pill.inactive{background:#f5f5f5;color:#aaa;border-color:#ddd;}
+.progress-bar-wrap{height:8px;background:#eee;border-radius:4px;margin-top:10px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:4px;background:#7F77DD;transition:width 0.5s ease;}
+.progress-bar-fill.g4{background:#1D9E75;}
+.streak-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#888;margin-top:5px;}
+.topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+.topic-btn{background:#fff;border:2px solid #ddd;border-radius:14px;padding:12px 6px;cursor:pointer;text-align:center;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:#666;transition:all 0.15s;}
+.topic-btn:hover{border-color:#7F77DD;color:#534AB7;background:#EEEDFE;}
+.topic-btn.active{border-color:#534AB7;background:#EEEDFE;color:#534AB7;}
+.topic-icon{font-size:22px;display:block;margin-bottom:3px;}
+.puzzle-card{background:#fff;border:1px solid #ddd;border-radius:16px;padding:1.4rem;margin-bottom:1rem;}
+.puzzle-label{display:inline-block;font-size:11px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;background:#EEEDFE;color:#534AB7;padding:4px 12px;border-radius:20px;margin-bottom:.9rem;}
+.puzzle-label.g4lbl{background:#E1F5EE;color:#085041;}
+.puzzle-text{font-size:17px;font-weight:700;line-height:1.6;color:#1a1a2e;margin-bottom:1rem;white-space:pre-line;min-height:60px;}
+.puzzle-visual{background:#f7f5ff;border-radius:10px;padding:14px;margin-bottom:1rem;text-align:center;font-size:20px;letter-spacing:2px;font-family:'Fredoka One',cursive;color:#534AB7;white-space:pre-line;}
+.puzzle-visual.g4vis{color:#1D9E75;background:#f0faf6;}
+.generating-state{text-align:center;padding:2rem 1rem;color:#888;}
+.generating-state p{font-size:14px;font-weight:700;margin-top:.5rem;}
+.answer-row{display:flex;gap:10px;align-items:center;margin-bottom:.9rem;}
+.answer-input{flex:1;font-family:'Fredoka One',cursive;font-size:26px;text-align:center;padding:10px;border-radius:10px;border:2px solid #ccc;background:#fff;color:#1a1a2e;outline:none;transition:border-color 0.15s;}
+.answer-input:focus{border-color:#534AB7;}
+.answer-input.correct{border-color:#1D9E75;background:#E1F5EE;color:#0F6E56;}
+.answer-input.wrong{border-color:#D85A30;background:#fff3ef;color:#993C1D;}
+.btn{font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;padding:11px 20px;border-radius:10px;border:none;cursor:pointer;transition:all 0.15s;}
+.btn-primary{background:#534AB7;color:#fff;}
+.btn-primary:hover{background:#3C3489;}
+.btn-primary:active{transform:scale(0.97);}
+.btn-primary:disabled{background:#aaa;cursor:not-allowed;}
+.btn-hint-toggle{background:#f5f5f5;color:#888;border:1px solid #ddd;font-size:12px;padding:7px 12px;}
+.btn-hint-toggle:hover{background:#eee;}
+.btn-skip{background:#f5f5f5;color:#888;border:1px solid #ddd;}
+.btn-skip:disabled{opacity:0.4;cursor:not-allowed;}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.hint-box{background:#FFF3DC;border:2px solid #FAC775;border-radius:10px;padding:12px 14px;margin-top:.8rem;font-size:14px;color:#633806;line-height:1.6;display:none;}
+.hint-box.visible{display:block;}
+.feedback-box{border-radius:10px;padding:14px 16px;margin-top:.9rem;font-size:14px;line-height:1.6;display:none;}
+.feedback-box h3{font-size:15px;font-weight:800;margin-bottom:5px;}
+.feedback-box.success{background:#E1F5EE;border:2px solid #5DCAA5;color:#085041;display:block;}
+.feedback-box.error{background:#fff3ef;border:2px solid #F0997B;color:#4A1B0C;display:block;}
+.progress-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;font-size:12px;color:#888;font-weight:700;}
+.attempt-dots{display:flex;gap:5px;}
+.attempt-dot{width:10px;height:10px;border-radius:50%;background:#ddd;}
+.attempt-dot.used{background:#F0997B;}
+.attempt-dot.correct{background:#5DCAA5;}
+.grade-badge{font-size:11px;font-weight:800;background:#EEEDFE;color:#534AB7;padding:3px 10px;border-radius:10px;}
+.grade-badge.g4b{background:#E1F5EE;color:#085041;}
+.teaching-card{background:#fff;border:1px solid #ddd;border-radius:16px;padding:1.2rem;margin-bottom:1rem;}
+.teaching-card h2{font-size:15px;font-weight:800;color:#185FA5;margin-bottom:8px;}
+.teaching-content{font-size:14px;line-height:1.7;color:#1a1a2e;white-space:pre-line;}
+.new-puzzle-btn{width:100%;padding:13px;margin-top:10px;font-size:15px;background:#534AB7;color:#fff;border:none;border-radius:14px;font-family:'Fredoka One',cursive;cursor:pointer;transition:all 0.15s;}
+.new-puzzle-btn.g4btn{background:#0F6E56;}
+.new-puzzle-btn:hover{opacity:0.88;}
+.loading-dots{display:inline-flex;gap:4px;align-items:center;}
+.loading-dots span{width:7px;height:7px;border-radius:50%;background:#7F77DD;animation:bounce 0.9s infinite;}
+.loading-dots span:nth-child(2){animation-delay:0.2s;}
+.loading-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.upgrade-banner{background:#E1F5EE;border:2px solid #1D9E75;border-radius:16px;padding:18px;text-align:center;margin-bottom:1rem;animation:popIn 0.4s ease;}
+.downgrade-banner{background:#FFF3DC;border:2px solid #FAC775;border-radius:16px;padding:16px;text-align:center;margin-bottom:1rem;}
+.upgrade-banner h2,.downgrade-banner h2{font-family:'Fredoka One',cursive;font-size:22px;margin-bottom:4px;}
+.upgrade-banner h2{color:#0F6E56;} .upgrade-banner p{font-size:13px;color:#085041;}
+.downgrade-banner h2{color:#854F0B;} .downgrade-banner p{font-size:12px;color:#633806;}
+@keyframes popIn{0%{transform:scale(0.92);opacity:0;}100%{transform:scale(1);opacity:1;}}
+/* ── REPORT ── */
+.report-toggle-btn{width:100%;padding:12px;background:#fff;border:2px solid #534AB7;border-radius:14px;font-family:'Fredoka One',cursive;font-size:15px;color:#534AB7;cursor:pointer;margin-bottom:1rem;transition:all 0.15s;}
+.report-toggle-btn:hover{background:#EEEDFE;}
+.report-panel{background:#fff;border:1px solid #ddd;border-radius:16px;padding:1.4rem;margin-bottom:1rem;display:none;}
+.report-panel h2{font-family:'Fredoka One',cursive;font-size:22px;color:#534AB7;margin-bottom:1rem;}
+.report-date-row{display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap;}
+.report-date-row input[type=date]{padding:8px 12px;border:2px solid #ddd;border-radius:10px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:#1a1a2e;background:#fff;outline:none;}
+.btn-report{background:#534AB7;color:#fff;font-size:13px;padding:9px 16px;}
+.btn-export{background:#E1F5EE;color:#085041;border:2px solid #5DCAA5;font-size:13px;padding:9px 16px;}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1.2rem;}
+.stat-card{background:#f7f5ff;border-radius:12px;padding:14px;text-align:center;}
+.stat-card.green{background:#f0faf6;} .stat-card.red{background:#fff3ef;} .stat-card.amber{background:#FFF3DC;}
+.stat-card .stat-num{font-family:'Fredoka One',cursive;font-size:32px;color:#534AB7;display:block;}
+.stat-card.green .stat-num{color:#0F6E56;} .stat-card.red .stat-num{color:#993C1D;} .stat-card.amber .stat-num{color:#854F0B;}
+.stat-card .stat-label{font-size:12px;font-weight:800;color:#888;text-transform:uppercase;letter-spacing:0.5px;}
+.report-section{margin-bottom:1.2rem;}
+.report-section h3{font-size:14px;font-weight:800;color:#534AB7;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.session-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;background:#f7f5ff;border-radius:10px;margin-bottom:6px;font-size:13px;flex-wrap:wrap;gap:4px;}
+.session-row.g4row{background:#f0faf6;}
+.session-meta{color:#888;font-size:11px;}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800;}
+.pill.g3{background:#EEEDFE;color:#3C3489;} .pill.g4{background:#E1F5EE;color:#085041;}
+.pill.correct{background:#E1F5EE;color:#085041;} .pill.wrong{background:#fff3ef;color:#993C1D;}
+.topic-breakdown{display:flex;flex-wrap:wrap;gap:6px;}
+.topic-pill{background:#f5f5f5;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#555;}
+.topic-pill span{font-weight:900;color:#534AB7;}
+.no-data{text-align:center;padding:2rem;color:#aaa;font-size:15px;font-weight:700;}
+.ai-summary{background:#EBF4FF;border:1.5px solid #85B7EB;border-radius:12px;padding:14px;font-size:14px;line-height:1.7;color:#042C53;white-space:pre-line;}
+.device-tag{display:inline-flex;align-items:center;gap:4px;background:#f5f5f5;border-radius:8px;padding:3px 8px;font-size:11px;color:#666;font-weight:700;}
+.ai-badge{display:inline-block;background:#EEEDFE;color:#534AB7;font-size:10px;font-weight:800;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <button class="report-toggle-btn" onclick="toggleReport()">&#128202; View Daily Report</button>
+  <div class="report-panel" id="report-panel">
+    <h2>&#128202; Activity Report</h2>
+    <div class="report-date-row">
+      <input type="date" id="report-date"/>
+      <button class="btn btn-report" onclick="loadReport()">Load Report</button>
+      <button class="btn btn-export" onclick="exportReport()">Export CSV</button>
+      <button class="btn btn-report" onclick="loadAISummary()" style="background:#185FA5;">AI Summary</button>
+    </div>
+    <div id="report-content"><div class="no-data">Select a date and click Load Report</div></div>
+  </div>
+
+  <div class="header">
+    <h1>Math Quest</h1>
+    <p>AI-powered puzzles &middot; Saxon Math &amp; Math Kangaroo</p>
+    <div class="grade-bar">
+      <div class="grade-pill g3" id="pill-g3">&#11088; Grade 3</div>
+      <span style="font-size:13px;color:#aaa;">&rarr;</span>
+      <div class="grade-pill g4 inactive" id="pill-g4">&#128640; Grade 4</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="level-bar" style="width:0%"></div>
+    </div>
+    <div class="streak-row">
+      <span id="streak-label">Get 4 in a row on first try to level up!</span>
+      <span id="score-text">0 stars</span>
+    </div>
+  </div>
+
+  <div id="upgrade-banner" style="display:none"></div>
+
+  <div class="topic-grid">
+    <button class="topic-btn active" data-topic="mixed" onclick="selectTopic(this)"><span class="topic-icon">&#127922;</span>Mixed</button>
+    <button class="topic-btn" data-topic="addition" onclick="selectTopic(this)"><span class="topic-icon">&#10133;</span>Addition</button>
+    <button class="topic-btn" data-topic="subtraction" onclick="selectTopic(this)"><span class="topic-icon">&#10134;</span>Subtract</button>
+    <button class="topic-btn" data-topic="multiplication" onclick="selectTopic(this)"><span class="topic-icon">&#10006;</span>Multiply</button>
+    <button class="topic-btn" data-topic="patterns" onclick="selectTopic(this)"><span class="topic-icon">&#128290;</span>Patterns</button>
+    <button class="topic-btn" data-topic="logic" onclick="selectTopic(this)"><span class="topic-icon">&#129504;</span>Logic</button>
+  </div>
+
+  <div class="progress-row">
+    <span id="progress-text">Puzzle #1</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="grade-badge" id="grade-badge">Grade 3</span>
+      <div class="attempt-dots">
+        <div class="attempt-dot" id="dot1"></div>
+        <div class="attempt-dot" id="dot2"></div>
+        <div class="attempt-dot" id="dot3"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="puzzle-card" id="puzzle-section">
+    <div class="puzzle-label" id="puzzle-label">Mixed <span class="ai-badge">AI</span></div>
+    <div id="puzzle-generating" class="generating-state">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p>Generating your puzzle...</p>
+    </div>
+    <div id="puzzle-body" style="display:none">
+      <div class="puzzle-text" id="puzzle-text"></div>
+      <div class="puzzle-visual" id="puzzle-visual" style="display:none"></div>
+      <div class="answer-row">
+
+        <input type="number" class="answer-input" id="answer-input" placeholder="?" onkeydown="handleKey(event)"/>
+        <button class="btn btn-primary" id="check-btn" onclick="checkAnswer()">Check &#10003;</button>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-hint-toggle" id="hint-toggle-btn" onclick="toggleHint()">Show Hint &#128161;</button>
+        <button class="btn btn-skip" id="skip-btn" onclick="newPuzzle()">Skip &rarr;</button>
+      </div>
+      <div class="hint-box" id="hint-box"></div>
+      <div class="feedback-box" id="feedback-box"></div>
+    </div>
+  </div>
+
+  <div id="teaching-section" style="display:none">
+    <div class="teaching-card">
+      <h2>Let me show you how!</h2>
+      <div class="teaching-content" id="teaching-content"></div>
+    </div>
+    <div class="puzzle-card">
+      <div class="puzzle-label">Practice Puzzle</div>
+      <div class="puzzle-text" id="practice-text"></div>
+      <div class="answer-row">
+        <input type="number" class="answer-input" id="practice-input" placeholder="?" onkeydown="handlePracticeKey(event)"/>
+        <button class="btn btn-primary" onclick="checkPractice()">Check &#10003;</button>
+      </div>
+      <div class="feedback-box" id="practice-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────
+let currentGrade=3, selectedTopic='mixed', currentPuzzle=null, practicePuzzle=null;
+let attempts=0, totalStars=0, puzzleCount=0, firstTryStreak=0, recentResults=[];
+let hintShown=false, isGenerating=false;
+const UPGRADE_STREAK=4, DOWNGRADE_THRESHOLD=3;
+
+// Track questions shown today to avoid AI repeating — persisted in localStorage
+function loadSessionQuestions(){
+  try{
+    const key='mq_seen_'+getTodayKey();
+    return JSON.parse(localStorage.getItem(key)||'[]');
+  }catch(e){return [];}
+}
+function saveSessionQuestions(){
+  try{
+    const key='mq_seen_'+getTodayKey();
+    localStorage.setItem(key,JSON.stringify(sessionQuestions));
+    // Clean up old days (keep only last 3)
+    Object.keys(localStorage).filter(k=>k.startsWith('mq_seen_')).sort().slice(0,-3).forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+}
+let sessionQuestions=loadSessionQuestions();
+
+// ── AI PUZZLE GENERATION ─────────────────────────────────────
+const TOPIC_DESCRIPTIONS={
+  mixed:"any math topic appropriate for this grade (choose randomly from: addition, subtraction, multiplication, number patterns, or word problem logic)",
+  addition:"addition (including multi-digit, carrying, word problems involving adding quantities)",
+  subtraction:"subtraction (including borrowing, multi-digit, word problems involving difference or removal)",
+  multiplication:"multiplication (times tables, equal groups, arrays, word problems)",
+  patterns:"number patterns and sequences (find the next number, identify the rule, fill in missing numbers)",
+  logic:"logic and reasoning word problems in Math Kangaroo competition style (multi-step, creative scenarios)"
+};
+
+const GRADE_DESCRIPTIONS={
+  3:"US 3rd grade Saxon Math (8-year-old): numbers up to 1000, addition/subtraction with regrouping, multiplication facts 1-9, simple patterns, basic word problems. Keep numbers manageable and scenarios fun/relatable to a child.",
+  4:"US 4th grade Saxon Math (advanced 8-year-old who leveled up): numbers up to 10,000+, multi-digit multiplication (2x2 digit), long division intro, area and perimeter, harder patterns (squares, Fibonacci, doubling), multi-step word problems."
+};
+
+async function generatePuzzle(){
+  isGenerating=true;
+  showGeneratingState(true);
+
+  // Build context of recent questions to avoid repeats
+  const seen=sessionQuestions.slice(-15);
+  const recentContext=seen.length>0
+    ? "IMPORTANT: You have already shown these questions today — do NOT repeat or closely resemble any of them: "+seen.join(" || ")
+    : "";
+
+  const prompt=`You are creating a math puzzle for an 8-year-old boy who attends private school, does Saxon Math, and competed in Math Kangaroo in California.
+
+Grade level: ${GRADE_DESCRIPTIONS[currentGrade]}
+Topic: ${TOPIC_DESCRIPTIONS[selectedTopic]}
+${recentContext}
+
+Generate ONE fresh, creative math puzzle. Use a DIFFERENT real-world scenario each time — rotate through: animals, sports, food, space, nature, cities, vehicles, games, weather, history, cooking, travel, science, etc. Never reuse the same scenario type back to back. Make it fun and age-appropriate.
+
+Respond with ONLY valid JSON in this exact format (no markdown, no explanation):
+{
+  "question": "The full puzzle question text",
+  "visual": "A short equation or diagram hint like '47 + 38 = ?' or '3 -> 6 -> 12 -> ?'  (or empty string if not needed)",
+  "answer": 42,
+  "hint": "A one-sentence hint that nudges without giving away the answer"
+}`;
+
+  try{
+    const res=await fetch('/api/ask',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    let text=data.content.map(i=>i.text||'').join('').trim();
+    // Strip markdown fences if present
+    text=text.replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+    const parsed=JSON.parse(text);
+    if(typeof parsed.answer!=='number'||!parsed.question){throw new Error('Invalid puzzle format');}
+    currentPuzzle=parsed;
+    // Track this question to avoid future repeats
+    sessionQuestions.push(parsed.question.substring(0,60));
+    saveSessionQuestions();
+    showPuzzle();
+  }catch(e){
+    // Fallback: show error with retry
+    showGeneratingState(false);
+    document.getElementById('puzzle-generating').innerHTML=
+      '<p style="color:#D85A30;font-weight:700;">Could not generate puzzle. Check internet connection.</p>'+
+      '<button class="btn btn-primary" style="margin-top:1rem;" onclick="newPuzzle()">Try Again</button>';
+    document.getElementById('puzzle-generating').style.display='block';
+    isGenerating=false;
+  }
+}
+
+function showGeneratingState(on){
+  document.getElementById('puzzle-generating').style.display=on?'block':'none';
+  document.getElementById('puzzle-body').style.display=on?'none':'block';
+  if(on){
+    document.getElementById('puzzle-generating').innerHTML=
+      '<div class="loading-dots"><span></span><span></span><span></span></div><p>Generating your puzzle...</p>';
+  }
+}
+
+function showPuzzle(){
+  isGenerating=false;
+  showGeneratingState(false);
+  const isG4=currentGrade===4;
+  document.getElementById('puzzle-text').textContent=currentPuzzle.question;
+  const vis=document.getElementById('puzzle-visual');
+  // Always hide visual on load — revealed only when hint is clicked
+  vis.style.display='none';
+  if(currentPuzzle.visual&&currentPuzzle.visual.trim()){
+    vis.textContent=currentPuzzle.visual;
+    vis.className=isG4?'puzzle-visual g4vis':'puzzle-visual';
+    vis.dataset.hasVisual='1';
+  }else{
+    vis.dataset.hasVisual='0';
+  }
+  const lbl=document.getElementById('puzzle-label');
+  const labels={mixed:'Mixed',addition:'Addition',subtraction:'Subtract',multiplication:'Multiply',patterns:'Pattern',logic:'Logic Puzzle'};
+  lbl.innerHTML=(labels[selectedTopic]||'Mixed')+' <span class="ai-badge">AI</span>';
+  lbl.className=isG4?'puzzle-label g4lbl':'puzzle-label';
+  const inp=document.getElementById('answer-input');
+  inp.value='';inp.className='answer-input';inp.disabled=false;
+  document.getElementById('check-btn').disabled=false;
+  document.getElementById('skip-btn').disabled=false;
+  document.getElementById('feedback-box').className='feedback-box';
+  document.getElementById('feedback-box').innerHTML='';
+  const hintBox=document.getElementById('hint-box');
+  hintBox.classList.remove('visible');hintBox.textContent='';
+  document.getElementById('puzzle-visual').style.display='none';
+  document.getElementById('hint-toggle-btn').textContent='Show Hint \uD83D\uDCA1';
+  hintShown=false;
+  inp.focus();
+}
+
+// ── HINT ─────────────────────────────────────────────────────
+function toggleHint(){
+  const box=document.getElementById('hint-box');
+  const btn=document.getElementById('hint-toggle-btn');
+  const vis=document.getElementById('puzzle-visual');
+  if(box.classList.contains('visible')){
+    box.classList.remove('visible');
+    vis.style.display='none';
+    btn.textContent='Show Hint \uD83D\uDCA1';
+  }else{
+    box.textContent=currentPuzzle&&currentPuzzle.hint?currentPuzzle.hint:'Think carefully about what the question is asking. What do you already know?';
+    box.classList.add('visible');
+    // Also reveal the equation visual if one exists
+    if(vis.dataset.hasVisual==='1') vis.style.display='block';
+    btn.textContent='Hide Hint';
+    hintShown=true;
+  }
+}
+
+// ── ACTIVITY TRACKING ─────────────────────────────────────────
+const STORAGE_KEY='mathquest_activity';
+function getDeviceInfo(){
+  const ua=navigator.userAgent;
+  let device='Unknown';
+  if(/iPad/.test(ua))device='iPad';
+  else if(/iPhone/.test(ua))device='iPhone';
+  else if(/Android/.test(ua)&&/Mobile/.test(ua))device='Android Phone';
+  else if(/Android/.test(ua))device='Android Tablet';
+  else if(/Macintosh/.test(ua))device='Mac';
+  else if(/Windows/.test(ua))device='Windows PC';
+  else if(/Linux/.test(ua))device='Linux PC';
+  let browser='';
+  if(/CriOS/.test(ua))browser='Chrome iOS';
+  else if(/FxiOS/.test(ua))browser='Firefox iOS';
+  else if(/Safari/.test(ua)&&!/Chrome/.test(ua))browser='Safari';
+  else if(/Chrome/.test(ua))browser='Chrome';
+  else if(/Firefox/.test(ua))browser='Firefox';
+  else if(/Edge/.test(ua))browser='Edge';
+  return browser?device+' / '+browser:device;
+}
+function getTodayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function loadStorage(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch(e){return {};}}
+function saveStorage(d){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}catch(e){}}
+let sessionId=Date.now()+'_'+Math.random().toString(36).slice(2,7);
+
+function recordAttempt(correct,attemptsUsed,gotTeaching){
+  const data=loadStorage();const key=getTodayKey();
+  if(!data[key])data[key]=[];
+  data[key].push({
+    ts:new Date().toISOString(),sessionId,device:getDeviceInfo(),
+    grade:'Grade '+currentGrade,topic:selectedTopic,
+    question:(currentPuzzle.question||'').substring(0,80),
+    correct,attempts:attemptsUsed,gotTeaching,usedHint:hintShown,
+    stars:correct?Math.max(1,4-attemptsUsed):0
+  });
+  saveStorage(data);
+}
+
+// ── REPORT ───────────────────────────────────────────────────
+function toggleReport(){
+  const p=document.getElementById('report-panel');
+  const hidden=p.style.display==='none'||p.style.display==='';
+  p.style.display=hidden?'block':'none';
+  if(hidden){document.getElementById('report-date').value=getTodayKey();loadReport();}
+}
+
+function loadReport(){
+  const dateVal=document.getElementById('report-date').value;
+  if(!dateVal)return;
+  const records=(loadStorage()[dateVal])||[];
+  const rc=document.getElementById('report-content');
+  if(!records.length){rc.innerHTML='<div class="no-data">No activity on '+dateVal+'</div>';return;}
+  const total=records.length,correct=records.filter(r=>r.correct).length;
+  const wrong=total-correct,pct=Math.round(correct/total*100);
+  const stars=records.reduce((a,r)=>a+r.stars,0);
+  const taught=records.filter(r=>r.gotTeaching).length;
+  const hinted=records.filter(r=>r.usedHint).length;
+  const firstTryC=records.filter(r=>r.correct&&r.attempts===1).length;
+  const g3=records.filter(r=>r.grade==='Grade 3').length;
+  const g4=records.filter(r=>r.grade==='Grade 4').length;
+  const devices=[...new Set(records.map(r=>r.device))];
+  const sessions=[...new Set(records.map(r=>r.sessionId))];
+  const topics={};
+  records.forEach(r=>{if(!topics[r.topic])topics[r.topic]={t:0,c:0};topics[r.topic].t++;if(r.correct)topics[r.topic].c++;});
+  const rows=records.map(r=>{
+    const t=new Date(r.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    return '<div class="session-row '+(r.grade==='Grade 4'?'g4row':'')+'">'+
+      '<div><span class="pill '+(r.grade==='Grade 4'?'g4':'g3')+'">'+r.grade+'</span>'+
+      '<span class="pill '+(r.correct?'correct':'wrong')+'" style="margin-left:4px;">'+(r.correct?'Correct':'Wrong')+'</span>'+
+      '<span style="margin-left:6px;font-weight:700;">'+r.topic+'</span>'+
+      '<span style="margin-left:5px;color:#aaa;font-size:11px;">'+r.attempts+' try</span>'+
+      (r.gotTeaching?'<span style="margin-left:4px;font-size:11px;color:#185FA5;font-weight:700;">[taught]</span>':'')+
+      (r.usedHint?'<span style="margin-left:4px;font-size:11px;color:#854F0B;font-weight:700;">[hinted]</span>':'')+
+      '</div><div class="session-meta">'+t+' &middot; <span class="device-tag">'+r.device+'</span></div>'+
+      (r.question?'<div style="width:100%;font-size:11px;color:#888;margin-top:2px;">'+r.question+'...</div>':'')+
+      '</div>';
+  }).join('');
+  const topicPills=Object.entries(topics).map(([t,v])=>'<div class="topic-pill">'+t+': <span>'+v.c+'/'+v.t+'</span></div>').join('');
+  const deviceList=devices.map(d=>'<span class="device-tag" style="margin-right:4px;">'+d+'</span>').join('');
+  rc.innerHTML=
+    '<div class="stat-grid">'+
+    '<div class="stat-card"><span class="stat-num">'+total+'</span><span class="stat-label">Total Puzzles</span></div>'+
+    '<div class="stat-card green"><span class="stat-num">'+correct+'</span><span class="stat-label">Correct ('+pct+'%)</span></div>'+
+    '<div class="stat-card red"><span class="stat-num">'+wrong+'</span><span class="stat-label">Incorrect</span></div>'+
+    '<div class="stat-card amber"><span class="stat-num">'+stars+'</span><span class="stat-label">Stars Earned</span></div>'+
+    '</div>'+
+    '<div class="report-section"><h3>Session Info</h3><div style="font-size:13px;color:#555;line-height:2.2;">'+
+    '<strong>Date:</strong> '+dateVal+'<br>'+
+    '<strong>Sessions:</strong> '+sessions.length+'<br>'+
+    '<strong>First-try correct:</strong> '+firstTryC+' of '+total+'<br>'+
+    '<strong>Needed teaching:</strong> '+taught+'<br>'+
+    '<strong>Used hints:</strong> '+hinted+'<br>'+
+    '<strong>Grade 3:</strong> '+g3+' puzzles &nbsp; <strong>Grade 4:</strong> '+g4+' puzzles<br>'+
+    '<strong>Device'+(devices.length>1?'s':'')+':</strong> '+deviceList+
+    '</div></div>'+
+    '<div class="report-section"><h3>By Topic</h3><div class="topic-breakdown">'+topicPills+'</div></div>'+
+    '<div class="report-section"><h3>Activity Timeline</h3>'+rows+'</div>'+
+    '<div id="ai-summary-box" style="display:none;margin-top:1rem;"></div>';
+}
+
+async function loadAISummary(){
+  const dateVal=document.getElementById('report-date').value;if(!dateVal)return;
+  const records=(loadStorage()[dateVal])||[];
+  if(!records.length){alert('No activity to summarize.');return;}
+  const box=document.getElementById('ai-summary-box');
+  if(!box){loadReport();setTimeout(loadAISummary,300);return;}
+  box.style.display='block';
+  box.innerHTML='<div class="ai-summary"><div class="loading-dots"><span></span><span></span><span></span></div> Generating parent summary...</div>';
+  const total=records.length,correct=records.filter(r=>r.correct).length;
+  const topics={};
+  records.forEach(r=>{if(!topics[r.topic])topics[r.topic]={t:0,c:0};topics[r.topic].t++;if(r.correct)topics[r.topic].c++;});
+  const topicStr=Object.entries(topics).map(([t,v])=>t+': '+v.c+'/'+v.t).join(', ');
+  const prompt='Write a short, warm 4-5 sentence parent report for an 8-year-old going into 3rd grade (Saxon Math, Math Kangaroo). Date: '+dateVal+
+    '. Puzzles: '+total+', Correct: '+correct+' ('+Math.round(correct/total*100)+'%). Topics: '+topicStr+
+    '. Grade 4 puzzles: '+records.filter(r=>r.grade==='Grade 4').length+
+    '. Needed teaching: '+records.filter(r=>r.gotTeaching).length+
+    '. Used hints: '+records.filter(r=>r.usedHint).length+
+    '. Devices: '+[...new Set(records.map(r=>r.device))].join(', ')+
+    '. Mention strengths, what to practice, and one practical tip. Be encouraging and specific.';
+  try{
+    const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:350,messages:[{role:'user',content:prompt}]})});
+    const d=await res.json();
+    box.innerHTML='<div class="ai-summary">'+d.content.map(i=>i.text||'').join('')+'</div>';
+  }catch(e){box.innerHTML='<div class="ai-summary">Could not generate summary. Check internet and try again.</div>';}
+}
+
+function exportReport(){
+  const dateVal=document.getElementById('report-date').value;if(!dateVal)return;
+  const records=(loadStorage()[dateVal])||[];
+  if(!records.length){alert('No data to export.');return;}
+  const header='Time,Device,Grade,Topic,Question,Correct,Attempts,GotTeaching,UsedHint,Stars';
+  const rows=records.map(r=>{
+    const t=new Date(r.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    return [t,'"'+r.device+'"',r.grade,r.topic,'"'+(r.question||'')+'"',r.correct?'Yes':'No',r.attempts,r.gotTeaching?'Yes':'No',r.usedHint?'Yes':'No',r.stars].join(',');
+  });
+  const csv=[header,...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='mathquest_'+dateVal+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+// ── GAME LOGIC ────────────────────────────────────────────────
+function selectTopic(btn){
+  document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');selectedTopic=btn.dataset.topic;newPuzzle();
+}
+
+function newPuzzle(){
+  if(isGenerating)return;
+  attempts=0;hintShown=false;puzzleCount++;
+  document.getElementById('progress-text').textContent='Puzzle #'+puzzleCount;
+  document.getElementById('teaching-section').style.display='none';
+  document.getElementById('upgrade-banner').style.display='none';
+  document.getElementById('feedback-box').className='feedback-box';
+  document.getElementById('feedback-box').innerHTML='';
+  updateDots();updateGradeUI();
+  generatePuzzle();
+}
+
+function updateDots(){
+  for(let i=1;i<=3;i++){const d=document.getElementById('dot'+i);d.className='attempt-dot';if(i<=attempts)d.classList.add('used');}
+}
+
+function updateGradeUI(){
+  const isG4=currentGrade===4;
+  document.getElementById('level-bar').style.width=Math.min(100,Math.round(firstTryStreak/UPGRADE_STREAK*100))+'%';
+  document.getElementById('level-bar').className=isG4?'progress-bar-fill g4':'progress-bar-fill';
+  document.getElementById('pill-g3').className=isG4?'grade-pill g3 inactive':'grade-pill g3';
+  document.getElementById('pill-g4').className=isG4?'grade-pill g4':'grade-pill g4 inactive';
+  const badge=document.getElementById('grade-badge');
+  badge.textContent=isG4?'Grade 4':'Grade 3';badge.className=isG4?'grade-badge g4b':'grade-badge';
+  const sl=document.getElementById('streak-label');
+  sl.textContent=isG4?'Grade 4 active! ('+recentResults.slice(-3).filter(r=>!r).length+'/3 wrong to drop back)':'First-try streak: '+firstTryStreak+'/'+UPGRADE_STREAK+' to level up!';
+  document.getElementById('score-text').textContent=totalStars+' stars';
+}
+
+function handleKey(e){if(e.key==='Enter')checkAnswer();}
+function handlePracticeKey(e){if(e.key==='Enter')checkPractice();}
+
+function checkAnswer(){
+  if(isGenerating)return;
+  const inp=document.getElementById('answer-input');
+  const val=parseInt(inp.value);
+  if(isNaN(val)){showFeedback('error','Oops!','Type a number first!');return;}
+  attempts++;updateDots();
+  if(val===currentPuzzle.answer){
+    inp.className='answer-input correct';
+    const stars=Math.max(1,4-attempts);totalStars+=stars;
+    document.getElementById('dot'+attempts).classList.add('correct');
+    const firstTry=attempts===1;
+    recordAttempt(true,attempts,false);
+    if(firstTry){firstTryStreak++;if(currentGrade===3&&firstTryStreak>=UPGRADE_STREAK){upgradeToG4();return;}}
+    else{firstTryStreak=0;}
+    if(currentGrade===4){recentResults.push(true);if(recentResults.length>6)recentResults.shift();}
+    showFeedback('success',firstTry?'Perfect! First try!':'Got it!',
+      'The answer is '+currentPuzzle.answer+'. You earned '+stars+' star'+(stars>1?'s':'')+'!'+
+      (firstTry&&currentGrade===3?' Streak: '+firstTryStreak+'/'+UPGRADE_STREAK:''));
+    inp.disabled=true;document.getElementById('check-btn').disabled=true;
+    updateGradeUI();
+    setTimeout(()=>{if(confirm('Great job! Ready for the next puzzle?'))newPuzzle();},800);
+  }else if(attempts>=3){
+    inp.className='answer-input wrong';firstTryStreak=0;
+    if(currentGrade===4){
+      recentResults.push(false);if(recentResults.length>6)recentResults.shift();
+      if(recentResults.slice(-DOWNGRADE_THRESHOLD).every(r=>!r)&&recentResults.length>=DOWNGRADE_THRESHOLD){
+        recordAttempt(false,attempts,true);downgradeToG3();return;
+      }
+    }
+    recordAttempt(false,attempts,true);
+    showFeedback('error','Not quite - let me teach you!','The answer was '+currentPuzzle.answer+'. Let me walk you through it.');
+    inp.disabled=true;document.getElementById('check-btn').disabled=true;
+    updateGradeUI();setTimeout(()=>loadTeaching(),1400);
+  }else{
+    inp.className='answer-input wrong';
+    if(attempts===1)firstTryStreak=0;
+    showFeedback('error','Not quite! Try again!','That is not right. '+(3-attempts)+' more try'+(3-attempts!==1?'s':'')+'. Think carefully!');
+    setTimeout(()=>{inp.className='answer-input';inp.value='';inp.focus();},900);
+    updateGradeUI();
+  }
+}
+
+function upgradeToG4(){
+  currentGrade=4;firstTryStreak=0;recentResults=[];
+  document.getElementById('upgrade-banner').innerHTML='<div class="upgrade-banner"><h2>Level Up! You are on Grade 4!</h2><p>Amazing - '+UPGRADE_STREAK+' in a row on the first try! Harder challenges coming your way!</p></div>';
+  document.getElementById('upgrade-banner').style.display='block';
+  document.getElementById('answer-input').disabled=true;
+  updateGradeUI();setTimeout(()=>newPuzzle(),2800);
+}
+
+function downgradeToG3(){
+  currentGrade=3;firstTryStreak=0;recentResults=[];
+  document.getElementById('upgrade-banner').innerHTML='<div class="downgrade-banner"><h2>Let us practice Grade 3 more!</h2><p>Grade 4 is tough! Building more strength before trying again. You can do it!</p></div>';
+  document.getElementById('upgrade-banner').style.display='block';
+  document.getElementById('answer-input').disabled=true;
+  updateGradeUI();setTimeout(()=>newPuzzle(),2500);
+}
+
+function showFeedback(type,title,msg){
+  const fb=document.getElementById('feedback-box');
+  fb.className='feedback-box '+type;
+  fb.innerHTML='<h3>'+title+'</h3><p>'+msg+'</p>';
+}
+
+async function loadTeaching(){
+  document.getElementById('teaching-section').style.display='block';
+  const tc=document.getElementById('teaching-content');
+  tc.innerHTML='<div class="loading-dots"><span></span><span></span><span></span></div> Thinking of the best way to explain...';
+  const prompt='You are a kind math tutor for an 8-year-old (Saxon Math, Math Kangaroo). Grade '+currentGrade+'.\n\nPuzzle: "'+currentPuzzle.question+'"\nAnswer: '+currentPuzzle.answer+'\n\n1. EXPLAIN step by step simply and encouragingly. Short sentences.\n2. TIP: One strategy to remember.\n3. Then write:\nPRACTICE_PUZZLE:\nA new easier practice puzzle on same topic.\nANSWER: [number]';
+  try{
+    const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})});
+    const d=await res.json();
+    const full=d.content.map(i=>i.text||'').join('');
+    const idx=full.indexOf('PRACTICE_PUZZLE:');
+    if(idx!==-1){
+      tc.innerHTML='';tc.textContent=full.substring(0,idx).trim();
+      const pRaw=full.substring(idx+16).trim();
+      const am=pRaw.match(/ANSWER:\s*(\d+)/);
+      practicePuzzle={q:pRaw.replace(/ANSWER:\s*\d+/,'').trim(),answer:am?parseInt(am[1]):null};
+      document.getElementById('practice-text').textContent=practicePuzzle.q;
+      const pi=document.getElementById('practice-input');pi.value='';pi.className='answer-input';pi.disabled=false;
+      document.getElementById('practice-feedback').className='feedback-box';document.getElementById('practice-feedback').innerHTML='';
+    }else{tc.textContent=full;practicePuzzle=null;}
+  }catch(e){tc.textContent='Could not connect. Try breaking the problem into smaller steps!';}
+}
+
+function checkPractice(){
+  if(!practicePuzzle)return;
+  const pi=document.getElementById('practice-input');
+  const val=parseInt(pi.value);if(isNaN(val))return;
+  const pf=document.getElementById('practice-feedback');
+  const isG4=currentGrade===4;
+  if(val===practicePuzzle.answer){
+    pi.className='answer-input correct';pi.disabled=true;totalStars+=1;updateGradeUI();
+    pf.className='feedback-box success';
+    pf.innerHTML='<h3>Yes! You got it!</h3><p>The answer is '+practicePuzzle.answer+'. +1 bonus star!</p><button class="new-puzzle-btn'+(isG4?' g4btn':'')+'" onclick="newPuzzle()">Next Puzzle!</button>';
+  }else{
+    pi.className='answer-input wrong';pi.disabled=true;
+    pf.className='feedback-box error';
+    pf.innerHTML='<h3>Not quite!</h3><p>The answer is '+practicePuzzle.answer+'. Look at the steps above. You are getting there!</p><button class="new-puzzle-btn'+(isG4?' g4btn':'')+'" onclick="newPuzzle()">Try a Fresh Puzzle!</button>';
+  }
+}
+
+// Start!
+newPuzzle();
+</script>
+</body>
+</html>
