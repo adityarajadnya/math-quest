@@ -277,7 +277,7 @@ Respond with ONLY valid JSON in this exact format (no markdown, no explanation):
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
+        model:'claude-sonnet-4-5',
         max_tokens:400,
         messages:[{role:'user',content:prompt}]
       })
@@ -486,7 +486,7 @@ async function loadAISummary(){
     '. Devices: '+[...new Set(records.map(r=>r.device))].join(', ')+
     '. Mention strengths, what to practice, and one practical tip. Be encouraging and specific.';
   try{
-    const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:350,messages:[{role:'user',content:prompt}]})});
+    const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:350,messages:[{role:'user',content:prompt}]})});
     const d=await res.json();
     box.innerHTML='<div class="ai-summary">'+d.content.map(i=>i.text||'').join('')+'</div>';
   }catch(e){box.innerHTML='<div class="ai-summary">Could not generate summary. Check internet and try again.</div>';}
@@ -616,7 +616,7 @@ async function loadTeaching(){
   tc.innerHTML='<div class="loading-dots"><span></span><span></span><span></span></div> Thinking of the best way to explain...';
   const prompt='You are a kind math tutor for an 8-year-old (Saxon Math, Math Kangaroo). Grade '+currentGrade+'.\n\nPuzzle: "'+currentPuzzle.question+'"\nAnswer: '+currentPuzzle.answer+'\n\n1. EXPLAIN step by step simply and encouragingly. Short sentences.\n2. TIP: One strategy to remember.\n3. Then write:\nPRACTICE_PUZZLE:\nA new easier practice puzzle on same topic.\nANSWER: [number]';
   try{
-    const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})});
+    const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:800,messages:[{role:'user',content:prompt}]})});
     const d=await res.json();
     const full=d.content.map(i=>i.text||'').join('');
     const idx=full.indexOf('PRACTICE_PUZZLE:');
